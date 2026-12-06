@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f7fb">
+    <title>My Ebook Library</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="My Ebook Library home">
+        <span class="brand-mark" aria-hidden="true">M</span>
+        <span>My Ebook Library</span>
+      </a>
+      <span class="local-label"><span aria-hidden="true">●</span> Saved in this browser</span>
+    </header>
+
+    <main class="page">
+      <section class="welcome">
+        <div>
+          <p class="eyebrow">YOUR PERSONAL COLLECTION</p>
+          <h1>A little more reading, a little less searching.</h1>
+          <p class="welcome-copy">Keep your ebooks in one place and pick up right where you left off.</p>
+        </div>
+        <span class="welcome-art" aria-hidden="true">▤</span>
+      </section>
+
+      <section class="drive-panel" aria-labelledby="drive-heading">
+        <div class="drive-icon" aria-hidden="true">↗</div>
+        <div class="drive-copy">
+          <h2 id="drive-heading">Your Google Drive library</h2>
+          <p id="drive-message">Drive sync isn’t configured. You can still add books and Drive links by hand.</p>
+        </div>
+        <button class="button button-outline" id="connect-drive" type="button">Connect Google Drive</button>
+      </section>
+
+      <section class="stats" aria-label="Library summary">
+        <article class="stat-card">
+          <span class="stat-icon purple" aria-hidden="true">▤</span>
+          <div><p>Total books</p><strong id="total-count">0</strong></div>
+        </article>
+        <article class="stat-card">
+          <span class="stat-icon blue" aria-hidden="true">◷</span>
+          <div><p>Currently reading</p><strong id="reading-count">0</strong></div>
+        </article>
+        <article class="stat-card">
+          <span class="stat-icon green" aria-hidden="true">✓</span>
+          <div><p>Finished</p><strong id="finished-count">0</strong></div>
+        </article>
+        <article class="stat-card">
+          <span class="stat-icon orange" aria-hidden="true">↗</span>
+          <div><p>Average progress</p><strong id="average-progress">0%</strong></div>
+        </article>
+      </section>
+
+      <section class="bookshelf" aria-labelledby="books-heading">
+        <div class="section-heading">
+          <div>
+            <h2 id="books-heading">Your bookshelf</h2>
+            <p id="books-count">0 books in your library</p>
+          </div>
+          <button class="button button-primary" id="add-book" type="button"><span aria-hidden="true">＋</span> Add a book</button>
+        </div>
+
+        <div class="filters">
+          <label class="search-field">
+            <span class="sr-only">Search books by title</span>
+            <span class="search-icon" aria-hidden="true">⌕</span>
+            <input id="search" type="search" placeholder="Search your library…" autocomplete="off">
+          </label>
+          <label class="select-field">
+            <span class="sr-only">Filter by format</span>
+            <select id="format-filter">
+              <option value="">All formats</option>
+              <option>PDF</option>
+              <option>EPUB</option>
+              <option>DOCX</option>
+              <option>TXT</option>
+              <option>Other</option>
+            </select>
+          </label>
+          <label class="select-field">
+            <span class="sr-only">Filter by reading status</span>
+            <select id="status-filter">
+              <option value="">All statuses</option>
+              <option>Want to read</option>
+              <option>Reading</option>
+              <option>Finished</option>
+            </select>
+          </label>
+        </div>
+
+        <div id="book-list" class="book-grid" aria-live="polite"></div>
+        <div id="empty-state" class="empty-state" hidden>
+          <span class="empty-icon" aria-hidden="true">▤</span>
+          <h3 id="empty-title">Your bookshelf is waiting</h3>
+          <p id="empty-copy">Add your first ebook to start keeping track of your reading.</p>
+          <button class="button button-primary" id="empty-add" type="button">Add your first book</button>
+        </div>
+      </section>
+
+      <p class="privacy-note"><span aria-hidden="true">⌑</span> Your reading list is saved on this device only. It isn’t uploaded anywhere.</p>
+    </main>
+
+    <dialog id="book-dialog" class="dialog">
+      <form id="book-form">
+        <div class="dialog-heading">
+          <div>
+            <p class="eyebrow">YOUR BOOKSHELF</p>
+            <h2 id="dialog-title">Add a book</h2>
+          </div>
+          <button class="icon-button" id="close-dialog" type="button" aria-label="Close dialog">×</button>
+        </div>
+        <input id="book-id" type="hidden">
+        <label class="form-field">Book title <span aria-hidden="true">*</span>
+          <input id="book-title" name="title" type="text" maxlength="120" required>
+        </label>
+        <div class="form-row">
+          <label class="form-field">Format
+            <select id="book-format" name="format">
+              <option>PDF</option><option>EPUB</option><option>DOCX</option><option>TXT</option><option>Other</option>
+            </select>
+          </label>
+          <label class="form-field">File size <span class="optional">(optional)</span>
+            <input id="book-size" name="size" type="text" maxlength="30" placeholder="e.g. 2.4 MB">
+          </label>
+        </div>
+        <label class="form-field">Google Drive link <span class="optional">(optional)</span>
+          <input id="book-link" name="link" type="url" placeholder="https://drive.google.com/…" inputmode="url">
+        </label>
+        <label class="form-field">Reading status
+          <select id="book-status" name="status">
+            <option>Want to read</option><option>Reading</option><option>Finished</option>
+          </select>
+        </label>
+        <label class="form-field">Progress <span class="optional">(0–100%)</span>
+          <div class="progress-entry"><input id="book-progress" name="progress" type="number" min="0" max="100" value="0"><span>%</span></div>
+        </label>
+        <div class="dialog-actions">
+          <button class="button button-outline" id="cancel-dialog" type="button">Cancel</button>
+          <button class="button button-primary" type="submit">Save book</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="drive-dialog" class="dialog">
+      <div class="dialog-heading">
+        <div>
+          <p class="eyebrow">GOOGLE DRIVE SETUP</p>
+          <h2>Drive sync isn’t connected yet</h2>
+        </div>
+        <button class="icon-button" id="close-drive-dialog" type="button" aria-label="Close dialog">×</button>
+      </div>
+      <p class="dialog-copy">This starter app has no secure server to handle Google sign-in, so it cannot browse or sync Drive files yet. No credentials have been requested or saved, and nothing is being synced.</p>
+      <p class="dialog-copy">For safe setup steps and the environment variables a future backend needs, see the Google Drive section in the README. For now, add books manually and paste their Drive links.</p>
+      <div class="dialog-actions">
+        <button class="button button-primary" id="done-drive-dialog" type="button">Got it</button>
+      </div>
+    </dialog>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>

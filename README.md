@@ -1,47 +1,60 @@
-# Introduction to GitHub
+# My Ebook Library
 
-_Get started using GitHub in less than an hour._
+A small, beginner-friendly bookshelf for keeping track of ebooks, reading progress, and Google Drive links. The app is a static website made with HTML, CSS, and JavaScript. It does not need a package manager, a build step, or a third-party service.
 
-## Welcome
+## Run the app
 
-People use GitHub to build some of the most advanced technologies in the world. Whether you’re visualizing data or building a new game, there’s a whole community and set of tools on GitHub that can help you do it even better. GitHub Skills’ “Introduction to GitHub” exercise guides you through everything you need to start contributing in less than an hour.
+1. Download or clone this repository.
+2. Open a terminal in the project folder.
+3. Start a local web server:
 
-- **Who is this for**: New developers, new GitHub users, and students.
-- **What you'll learn**: We'll introduce repositories, branches, commits, and pull requests.
-- **What you'll build**: We'll make a short Markdown file you can use as your [profile README](https://docs.github.com/account-and-profile/setting-up-and-managing-your-github-profile/customizing-your-profile/managing-your-profile-readme).
-- **Prerequisites**: None. This exercise is a great introduction for your first day on GitHub.
-- **How long**: This exercise takes less than one hour to complete.
+   ```sh
+   python3 -m http.server 8000
+   ```
 
-In this exercise, you will:
+   On Windows, use `py -m http.server 8000` if `python3` is not available.
 
-1. Create a branch
-2. Commit a file
-3. Open a pull request
-4. Merge your pull request
+4. Visit [http://localhost:8000](http://localhost:8000) in your browser.
+5. To stop the server, return to the terminal and press **Ctrl+C**.
 
-### How to start this exercise
+You can also open `index.html` directly, but a local web server is recommended because browsers may restrict browser storage for local files.
 
-Simply copy the exercise to your account, then give your favorite Octocat (Mona) **about 20 seconds** to prepare the first lesson, then **refresh the page**.
+## Use your bookshelf
 
-[![](https://img.shields.io/badge/Copy%20Exercise-%E2%86%92-1f883d?style=for-the-badge&logo=github&labelColor=197935)](https://github.com/new?template_owner=skills&template_name=introduction-to-github&owner=%40me&name=skills-introduction-to-github&description=Exercise:+Introduction+to+GitHub&visibility=public)
+- Choose **Add a book** to enter a title, format, optional file size, and optional Google Drive link. You can edit or remove a book later.
+- Use the search box and format/status menus to narrow your list.
+- Change a book’s reading status or adjust its progress slider or percentage field. The progress bar, summary cards, and last-read date update as you go.
+- Choose **Open in Drive** to open a saved Drive or Google Docs link in a new tab. This starter app does not read ebook contents inside the page; use Drive or another compatible viewer.
+- Your library is stored in this browser on this device using `localStorage`. It is not uploaded or backed up. Clearing browser data or switching browsers/devices can remove or hide your list. Use **Add a book** with a Drive link as the manual alternative to sync.
 
-<details>
-<summary>Having trouble? 🤷</summary><br/>
+The app starts with an empty bookshelf. It shows an empty state when there are no books or when no books match the current filters. If browser storage is unavailable or full, it displays a message instead of claiming the change was saved.
 
-When copying the exercise, we recommend the following settings:
+## Google Drive connection (not configured)
 
-- For owner, choose your personal account or an organization to host the repository.
+The **Connect Google Drive** button currently explains that Drive sync is unavailable. This repository has no backend, OAuth flow, or database, so the app does **not** connect to Drive, browse folders, or sync files. It does not ask for, store, or claim to use Google credentials. You can still add book details and paste links to files in Drive manually.
 
-- We recommend creating a public repository, since private repositories will use Actions minutes.
+To add Drive sync safely, a developer would need to build and deploy a backend before enabling the button:
 
-If the exercise isn't ready in 20 seconds, please check the [Actions](../../actions) tab.
+1. Create a project in the [Google Cloud Console](https://console.cloud.google.com/), enable the Google Drive API, and configure the OAuth consent screen for the intended users.
+2. Create an OAuth 2.0 **Web application** client. Register the backend’s exact redirect URL as an authorized redirect URI. Request only the Drive permissions needed for the chosen-folder workflow (prefer `drive.file` when it meets the app’s needs).
+3. Implement a backend OAuth callback that validates the sign-in response, keeps refresh tokens server-side, and exposes authenticated endpoints to list files from a user-selected Drive folder. The browser should receive only the files and links it needs.
+4. Configure the backend with these environment variables:
 
-- Check to see if a job is running. Sometimes it simply takes a bit longer.
+   | Variable | Purpose |
+   | --- | --- |
+   | `GOOGLE_CLIENT_ID` | OAuth web application client ID |
+   | `GOOGLE_CLIENT_SECRET` | OAuth client secret; keep server-side |
+   | `GOOGLE_REDIRECT_URI` | Exact backend OAuth callback URL registered in Google Cloud |
+   | `GOOGLE_DRIVE_FOLDER_ID` | Optional default folder ID; validate access for each signed-in user |
+   | `SESSION_SECRET` | Random secret used by the backend to protect user sessions |
 
-- If the page shows a failed job, please submit an issue. Nice, you found a bug! 🐛
+5. Store secrets in your hosting provider’s server-side environment settings (and in a local, untracked `.env` file only if your backend’s setup requires it). Never put the client secret, refresh tokens, or session secret in `index.html`, `app.js`, a committed file, or browser-prefixed variables such as `VITE_*` or `REACT_APP_*`. The variables above are documentation for a future backend; this static app does not read them.
+6. Test with a non-sensitive Drive folder, verify sign-in and folder access, and only then add the real sync flow to the interface.
 
-</details>
+The app currently stores only local reading status and progress; it cannot synchronize that data between devices. A deployed Drive feature would also need a server-side database and a clear account/data deletion policy for cross-device persistence.
 
----
+## Project files
 
-&copy; 2026 GitHub &bull; [Code of Conduct](https://www.contributor-covenant.org/version/2/1/code_of_conduct/code_of_conduct.md) &bull; [MIT License](https://gh.io/mit)
+- `index.html` — page structure and dialogs
+- `styles.css` — responsive layout and visual styles
+- `app.js` — book management, search, progress, and local browser storage
